@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SEC-PRO ENTERPRISE v4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none !important; }
+        input, select, textarea { border-bottom: 2px solid #f1f5f9; padding: 8px 0; width: 100%; outline: none; background: transparent; font-weight: 600; font-size: 0.9rem; }
+        .label-style { font-size: 0.6rem; font-weight: 900; color: #64748b; text-transform: uppercase; margin-top: 12px; display: block; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb !important; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-20">
+
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-2xl w-full max-w-md text-center border">
+            <div class="w-16 h-16 bg-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center text-white text-3xl font-black italic">S</div>
+            <h1 class="text-xl font-black uppercase">Terminal Login</h1>
+            <input type="password" id="pin-input" placeholder="0000" maxlength="4" class="text-center text-4xl tracking-widest my-8 border-b-4 w-full outline-none focus:border-blue-600">
+            <button type="button" id="login-btn" class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl shadow-xl">UNSEAL TERMINAL</button>
+        </div>
+    </div>
+
+    <div id="app-screen" class="hidden min-h-screen max-w-md mx-auto">
+        <div class="sticky top-0 z-50 bg-white/80 backdrop-blur-md p-4 border-b flex justify-between items-center">
+            <h2 class="text-lg font-black italic text-blue-600">SEC-PRO v4</h2>
+            <div class="text-right">
+                <p class="text-[8px] font-black text-blue-500 uppercase">Server Time (WAT)</p>
+                <p id="live-clock" class="text-xs font-mono font-bold">--:--:--</p>
+            </div>
+        </div>
+
+        <div class="flex bg-white shadow-sm border-b sticky top-[61px] z-40">
+            <button id="btn-site" onclick="showTab('site')" class="flex-1 py-4 text-[10px] font-black uppercase tab-active">Site Details</button>
+            <button id="btn-guard" onclick="showTab('guard')" class="flex-1 py-4 text-[10px] font-black uppercase text-slate-400">Guard Profile</button>
+        </div>
+
+        <div class="p-4">
+            <div id="tab-site" class="space-y-4 bg-white p-6 rounded-3xl border shadow-sm">
+                <h3 class="font-black text-blue-600 uppercase text-xs mb-4">📍 Deployment Parameters</h3>
+                <span class="label-style">Site Code</span>
+                <input type="text" id="s_code" placeholder="e.g. LAG-HQ-01">
+                <span class="label-style">Site Address</span>
+                <input type="text" id="s_address" placeholder="Physical Location">
+                <span class="label-style">Guard Strength</span>
+                <input type="number" id="s_strength" placeholder="No. of Guards">
+                <div class="grid-2">
+                    <div><span class="label-style">Lat</span><input type="text" id="s_lat" readonly></div>
+                    <div><span class="label-style">Lng</span><input type="text" id="s_lng" readonly></div>
+                </div>
+                <button type="button" onclick="getLocation()" class="w-full bg-slate-100 py-3 rounded-xl text-[10px] font-bold mt-2">🛰️ CAPTURE GPS</button>
+                <button type="button" onclick="showTab('guard')" class="w-full mt-6 bg-blue-600 text-white font-black py-4 rounded-2xl text-[10px] uppercase">Proceed to Guard Profile →</button>
+            </div>
+
+            <div id="tab-guard" class="hidden space-y-6 bg-white p-6 rounded-3xl border shadow-sm">
+                <div>
+                    <h3 class="font-black text-blue-600 uppercase text-xs mb-4 border-b pb-2">1. Basic Info</h3>
+                    <span class="label-style">Full Name (1)</span>
+                    <input type="text" id="g_name" placeholder="First Middle Surname">
+                    <span class="label-style">Nickname/Alias (2)</span>
+                    <input type="text" id="g_nick">
+                    <div class="grid-2">
+                        <div><span class="label-style">DOB (3)</span><input type="date" id="g_dob"></div>
+                        <div><span class="label-style">Gender (4)</span><select id="g_gender"><option>Male</option><option>Female</option></select></div>
+                    </div>
+                    <div class="grid-2">
+                        <div><span class="label-style">Marital (5)</span><select id="g_marital"><option>Single</option><option>Married</option><option>Divorced</option></select></div>
+                        <div><span class="label-style">Nationality (6)</span><input type="text" id="g_nat" value="Nigerian"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div><span class="label-style">State (7)</span><input type="text" id="g_state"></div>
+                        <div><span class="label-style">LGA (8)</span><input type="text" id="g_lga"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-black text-blue-600 uppercase text-xs mb-4 border-b pb-2">2. Contact Details</h3>
+                    <span class="label-style">Permanent Address (9)</span>
+                    <input type="text" id="g_addr_perm">
+                    <span class="label-style">Current Address (10)</span>
+                    <input type="text" id="g_addr_curr">
+                    <div class="grid-2">
+                        <div><span class="label-style">Phone (11)</span><input type="text" id="g_phone"></div>
+                        <div><span class="label-style">Alt Phone (12)</span><input type="text" id="g_phone_alt"></div>
+                    </div>
+                    <span class="label-style">Email (13)</span>
+                    <input type="email" id="g_email">
+                    <span class="label-style">Pry Emergency Contact (14)</span>
+                    <input type="text" id="g_em_name">
+                    <span class="label-style">RW Emergency Contact (15)</span>
+                    <select id="g_em_rel"><option>Spouse</option><option>Parent</option><option>Sibling</option><option>Friend</option></select>
+                    <span class="label-style">Phone No of Pry Contact (16)</span>
+                    <input type="text" id="g_em_phone">
+                </div>
+
+                <div>
+                    <h3 class="font-black text-blue-600 uppercase text-xs mb-4 border-b pb-2">3. Background</h3>
+                    <span class="label-style">NIN (17)</span>
+                    <input type="text" id="g_nin">
+                    <div class="grid-2">
+                        <div><span class="label-style">Qualification (18)</span><input type="text" id="g_qual"></div>
+                        <div><span class="label-style">Degree (19)</span><input type="text" id="g_degree"></div>
+                    </div>
+                    <span class="label-style">Institution (20)</span>
+                    <input type="text" id="g_inst">
+                    <div class="grid-2">
+                        <div><span class="label-style">Year Grad (21)</span><input type="number" id="g_grad_year"></div>
+                        <div><span class="label-style">Year Joined (24)</span><input type="number" id="g_join_year" value="2026"></div>
+                    </div>
+                    <span class="label-style">Technical Skills (22)</span>
+                    <input type="text" id="g_skills">
+                    <span class="label-style">Languages (23)</span>
+                    <input type="text" id="g_lang">
+                </div>
+
+                <div>
+                    <h3 class="font-black text-blue-600 uppercase text-xs mb-4 border-b pb-2">4. Health & Misc</h3>
+                    <span class="label-style">Blood Group (25)</span>
+                    <select id="g_blood"><option>O+</option><option>O-</option><option>A</option><option>B</option><option>AB</option><option>Unknown</option></select>
+                    <span class="label-style">Allergies (26)</span>
+                    <input type="text" id="g_allergies">
+                    <span class="label-style">Medical Conditions (27)</span>
+                    <input type="text" id="g_medical">
+                    <span class="label-style">Extra Question (28)</span>
+                    <input type="text" id="g_extra">
+                </div>
+
+                <div>
+                    <h3 class="font-black text-blue-600 uppercase text-xs mb-4 border-b pb-2">5. Captures (29-30)</h3>
+                    <span class="label-style">Facial Capture (29)</span>
+                    <input type="file" id="g_photo" accept="image/*" capture="user" onchange="preview(this, 'p-prev')">
+                    <img id="p-prev" class="hidden mt-2 w-20 h-20 rounded border object-cover">
+                    
+                    <span class="label-style">Fingerprints (30)</span>
+                    <div class="grid-2">
+                        <input type="file" id="f_rt" accept="image/*" onchange="preview(this, 'rt-p')">
+                        <input type="file" id="f_rf" accept="image/*" onchange="preview(this, 'rf-p')">
+                        <input type="file" id="f_lt" accept="image/*" onchange="preview(this, 'lt-p')">
+                        <input type="file" id="f_lf" accept="image/*" onchange="preview(this, 'lf-p')">
+                    </div>
+                </div>
+
+                <button type="button" id="sub-btn" onclick="submitData()" class="w-full bg-blue-600 text-white font-black py-5 rounded-2xl shadow-xl uppercase mt-6">SYNC TO CLOUD</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEV_ID = "AKfycbxmzRoDw7y6XbgQ1I7zBvz6CMgE-4Bm0lc9AzgvjvLZedXKRm2wWN08mfQsGdvaCeey";
+        const SCRIPT_URL = `https://script.google.com/macros/s/${DEV_ID}/exec`;
+        let activeAgent = "";
+
+        // CLOCK
+        setInterval(() => { 
+            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos' }); 
+        }, 1000);
+
+        // LOGIN
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const val = document.getElementById('pin-input').value.trim();
+            if (val === "1111" || val === "2222") {
+                activeAgent = (val === "1111") ? "SUP-A" : "SUP-B";
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+            } else { alert("DENIED"); }
+        });
+
+        function showTab(type) {
+            const isSite = type === 'site';
+            document.getElementById('tab-site').classList.toggle('hidden', !isSite);
+            document.getElementById('tab-guard').classList.toggle('hidden', isSite);
+            document.getElementById('btn-site').classList.toggle('tab-active', isSite);
+            document.getElementById('btn-guard').classList.toggle('tab-active', !isSite);
+        }
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    document.getElementById('s_lat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('s_lng').value = pos.coords.longitude.toFixed(6);
+                });
+            }
+        }
+
+        function preview(input, imgId) {
+            if (input.files && input.files[0]) {
+                const rd = new FileReader();
+                rd.onload = (e) => { const img = document.getElementById(imgId); img.src = e.target.result; img.classList.remove('hidden'); };
+                rd.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function toB64(id) {
+            const f = document.getElementById(id).files[0];
+            if (!f) return "";
+            return new Promise(r => { const rd = new FileReader(); rd.onload=()=>r(rd.result); rd.readAsDataURL(f); });
+        }
+
+        async function submitData() {
+            const btn = document.getElementById('sub-btn');
+            btn.innerText = "UPLOADING..."; btn.disabled = true;
+
+            try {
+                const payload = {
+                    ServerTime: document.getElementById('live-clock').innerText,
+                    SiteCode: document.getElementById('s_code').value,
+                    SiteAddr: document.getElementById('s_address').value,
+                    SiteStr: document.getElementById('s_strength').value,
+                    Lat: document.getElementById('s_lat').value,
+                    Lng: document.getElementById('s_lng').value,
+                    
+                    p1_Name: document.getElementById('g_name').value,
+                    p2_Nick: document.getElementById('g_nick').value,
+                    p3_DOB: document.getElementById('g_dob').value,
+                    p4_Gender: document.getElementById('g_gender').value,
+                    p5_Marital: document.getElementById('g_marital').value,
+                    p6_Nat: document.getElementById('g_nat').value,
+                    p7_State: document.getElementById('g_state').value,
+                    p8_LGA: document.getElementById('g_lga').value,
+                    p9_PermAddr: document.getElementById('g_addr_perm').value,
+                    p10_CurrAddr: document.getElementById('g_addr_curr').value,
+                    p11_Phone: document.getElementById('g_phone').value,
+                    p12_AltPhone: document.getElementById('g_phone_alt').value,
+                    p13_Email: document.getElementById('g_email').value,
+                    p14_EmName: document.getElementById('g_em_name').value,
+                    p15_EmRW: document.getElementById('g_em_rel').value,
+                    p16_EmPhone: document.getElementById('g_em_phone').value,
+                    p17_NIN: document.getElementById('g_nin').value,
+                    p18_Qual: document.getElementById('g_qual').value,
+                    p19_Degree: document.getElementById('g_degree').value,
+                    p20_Inst: document.getElementById('g_inst').value,
+                    p21_GradYear: document.getElementById('g_grad_year').value,
+                    p22_Skills: document.getElementById('g_skills').value,
+                    p23_Lang: document.getElementById('g_lang').value,
+                    p24_JoinYear: document.getElementById('g_join_year').value,
+                    p25_Blood: document.getElementById('g_blood').value,
+                    p26_Allergy: document.getElementById('g_allergies').value,
+                    p27_Medical: document.getElementById('g_medical').value,
+                    p28_Extra: document.getElementById('g_extra').value,
+                    p29_Face: await toB64('g_photo'),
+                    p30_RT: await toB64('f_rt'),
+                    p30_RF: await toB64('f_rf'),
+                    p30_LT: await toB64('f_lt'),
+                    p30_LF: await toB64('f_lf'),
+                    Agent: activeAgent
+                };
+
+                await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload), mode: 'no-cors' });
+                alert("SUCCESS! DATA SYNCED.");
+                location.reload();
+            } catch (e) { alert("ERROR"); btn.innerText = "RETRY"; btn.disabled = false; }
+        }
+    </script>
+</body>
+</html>
